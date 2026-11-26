@@ -1,0 +1,16 @@
+{
+  "name": "dnhieu992-skills",
+  "owner": {
+    "name": "dnhieu992"
+  },
+  "metadata": {
+    "description": "Claude Code skills defined by dnhieu992 while working. Install only the ones you need."
+  },
+  "plugins": [
+    {
+      "name": "example-skill",
+      "source": "./plugins/example-skill",
+      "description": "Template skill \u2014 copy or delete once real skills are added."
+    }
+  ]
+}

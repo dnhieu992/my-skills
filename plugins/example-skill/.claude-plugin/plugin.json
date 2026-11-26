@@ -1,0 +1,6 @@
+{
+  "name": "example-skill",
+  "version": "0.1.0",
+  "description": "Template skill — copy or delete once real skills are added.",
+  "author": { "name": "dnhieu992" }
+}
