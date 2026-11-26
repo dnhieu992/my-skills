@@ -1,4 +1,4 @@
-# claude-skills
+# my-skills
 
 Claude Code skills I define while working. Each skill is packaged as its own plugin, so you can install only the ones you need.
 
@@ -7,13 +7,13 @@ Claude Code skills I define while working. Each skill is packaged as its own plu
 One step (Claude Code 2.1.275+):
 
 ```
-/plugin install <skill-name> --marketplace dnhieu992/claude-skills
+/plugin install <skill-name> --marketplace dnhieu992/my-skills
 ```
 
 Or add the marketplace once, then install by name:
 
 ```
-/plugin marketplace add dnhieu992/claude-skills
+/plugin marketplace add dnhieu992/my-skills
 /plugin install <skill-name>@dnhieu992-skills
 ```
 

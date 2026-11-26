@@ -1,4 +1,4 @@
-# claude-skills
+# my-skills
 
 A Claude Code plugin marketplace (`dnhieu992-skills`). One plugin per skill so others can install skills individually.
 
@@ -11,4 +11,4 @@ A Claude Code plugin marketplace (`dnhieu992-skills`). One plugin per skill so o
 - Never put personal data, secrets, or company-specific info in a skill — this repo is public.
 
 ## Git
-Personal GitHub account: remote `git@github.com-personal:dnhieu992/claude-skills.git`, author dnhieu992 (set in local git config).
+Personal GitHub account: remote `git@github.com-personal:dnhieu992/my-skills.git`, author dnhieu992 (set in local git config).
