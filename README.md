@@ -23,7 +23,7 @@ Or run `/plugin` and pick from the list. Update later with `/plugin marketplace 
 
 | Skill | What it does |
 |---|---|
-| `feature-audit` | Run after finishing a big feature: rebuilds the spec from the code, lists hidden assumptions (hardware, ordering, clock, dependencies, old data…), walks a failure-mode checklist, and reports risks + fix directions. Report only. |
+| `feature-audit` | Run after finishing a big feature, even in a domain you're new to: rebuilds the spec from the code, lists hidden assumptions, researches the domain's known pitfalls, runs a multi-perspective pre-mortem, verifies risks with probe tests, and reports risks + fix directions (report only). `/feature-audit learn` turns a real incident into a lesson for next time. |
 
 Example:
 

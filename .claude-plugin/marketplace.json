@@ -10,7 +10,7 @@
     {
       "name": "feature-audit",
       "source": "./plugins/feature-audit",
-      "description": "Audit a finished feature: reconstruct the spec as built, surface hidden assumptions and failure modes, report risks with scenarios and fix directions."
+      "description": "Audit a finished feature, even in an unfamiliar domain: spec as built, hidden assumptions, domain research, multi-perspective pre-mortem, probe tests, risk report. Plus a learn mode that turns incidents into reusable lessons."
     }
   ]
 }

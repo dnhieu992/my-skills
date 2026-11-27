@@ -1,42 +1,57 @@
 # Case studies
 
-Real bugs of the kind this skill hunts for. None was a typo; each was an unwritten assumption or a gap between components. Use them to calibrate what a good finding looks like.
+Real bugs of the kind this skill hunts for. None was a typo; each was an unwritten assumption or a gap between components. Grep the `Tags:` lines and read only matching entries. Same format as lessons (`learn.md`).
 
-## 1. USB stick changes the machine fingerprint
-**Feature:** on-prem license bound to the machine. Fingerprint = hash of CPU model, core count, system UUID, board serial, and `diskLayout()[0].serialNum`.
-**Hidden assumption:** the first disk in the list is the system disk and never changes.
-**What broke it:** the library keeps the OS listing order (`lsblk`). USB and SATA devices (`sdX`) list before NVMe (`nvme0n1`). Plugging in a USB stick to copy files made the stick `disk[0]`.
-**Effect:** fingerprint changed → "License is not valid for this host machine" → product locked. A request code generated while the stick was plugged in was bound to the stick, so a "fix" made it worse once the stick was removed. Restarting the license service to investigate made it crash-loop, and the supervisor gave up.
-**What the user saw:** "License expired or not activated", a misleading message for a license that was valid for another year.
-**Fix direction:** pick the disk by an explicit rule (skip `interfaceType === 'USB'` and removable devices, fall back deterministically) while keeping the same hash, so machines licensed without a USB keep their ID. Add a test with a USB disk listed first. Remaining risk: an added internal disk can still change the selection.
-**Questions that would have caught it:** "Is the order of this list guaranteed?" "What hardware change makes this value change?" "What does the user see when the fingerprint doesn't match?"
+## USB stick changes the machine fingerprint
+Tags: licensing, hardware-id, ordering, removable-media, install-and-ops
+Assumption: the first disk returned by the system-info library (`diskLayout()[0]`) is the system disk and never changes.
+Broken by: plugging in a USB stick to copy files. The library keeps `lsblk` order, and `sdX` devices list before `nvme0n1`, so the stick became disk 0.
+Effect: fingerprint changed → "License is not valid for this host machine" → product locked, shown as "License expired or not activated" for a license valid another year. A request code made with the stick in was bound to the stick. Restarting the license service to investigate made it crash-loop until the supervisor gave up.
+Ask: Is the order of this list guaranteed? Which hardware event changes this value? What does the user see when it doesn't match?
+Verify: mock the library to return a USB disk first; read the library source for how it orders and filters devices.
+Fix direction: pick the disk by an explicit rule (skip USB and removable, deterministic fallback) and keep the same hash so existing licenses still match; pin a real known ID in a test with and without the USB. Remaining risk: an added internal disk.
 
-## 2. Boot order between two services
-**Feature:** service A checks the license with service B at startup.
-**Hidden assumption:** B is up before A.
-**What broke it:** after a reboot A started first, marked itself unlicensed, and didn't recheck for a long time because of its client's reconnect backoff.
-**Fix direction:** retry with a bounded backoff, recheck periodically, and don't block health checks on the first call.
+## Boot order between two services
+Tags: distributed-services, boot-order, licensing, retry
+Assumption: the license service is up before the service that asks it.
+Broken by: a reboot where the asking service started first.
+Effect: it marked itself unlicensed and stayed so for minutes because its client's reconnect backoff kept failing after the license service was back.
+Ask: If this starts before its dependency, does it recover on its own, and how fast?
+Verify: start the services in reverse order in a test environment; measure recovery time.
+Fix direction: bounded retry with backoff, periodic recheck, don't block health checks on the first call.
 
-## 3. Error rewritten across a boundary
-**Feature:** a gateway forwards calls to a user service that returns 503 `Unlicensed` when unlicensed.
-**Hidden assumption:** any upstream failure is an auth failure.
-**What broke it:** the gateway mapped the 503 to 401, so the frontend logged users out instead of showing the license screen.
-**Fix direction:** pass the status and a machine-readable reason through; have the frontend branch on the reason.
+## Error rewritten across a boundary
+Tags: distributed-services, error-mapping, frontend-and-clients
+Assumption: any upstream failure means the user isn't authorized.
+Broken by: the user service returning 503 `Unlicensed`; the gateway mapped it to 401.
+Effect: the frontend logged users out instead of showing the license screen; users and support chased the wrong cause.
+Ask: Trace each error from origin to the end user; is any status or reason rewritten?
+Verify: force the upstream error in a test and assert what the client receives.
+Fix direction: pass the status and a machine-readable reason through; have the client branch on the reason.
 
-## 4. Stale state in a long-open tab
-**Feature:** the frontend shows a "license expired" overlay when an API call fails with a license error.
-**Hidden assumption:** the overlay state is refreshed.
-**What broke it:** after the license was fixed, open tabs kept the overlay until a manual reload.
-**Fix direction:** poll or retry the license status while the overlay is shown, and clear it on success.
+## Stale overlay in a long-open tab
+Tags: frontend-and-clients, ui-state, staleness, licensing
+Assumption: the "license expired" overlay state refreshes by itself.
+Broken by: fixing the license while users had tabs open.
+Effect: open tabs kept the overlay until a manual reload.
+Ask: After the backend recovers, does the UI recover without a reload?
+Verify: trigger the error, fix the backend, watch an open tab.
+Fix direction: poll or retry status while the overlay is shown; clear on success.
 
-## 5. Fail-open forever
-**Feature:** a service caches "licensed = true" from the license server.
-**Hidden assumption:** the license server keeps running.
-**What broke it:** stopping the license server left the service licensed indefinitely.
-**Fix direction:** cache with a TTL and a grace period, then fail closed with a clear message.
+## Licensed forever after the license service stops
+Tags: licensing, distributed-services, cache, fail-open
+Assumption: the license service keeps running, so a cached "licensed = true" is always fresh.
+Broken by: stopping the license service.
+Effect: the product stayed licensed indefinitely.
+Ask: Does a cached decision expire? Is fail-open vs fail-closed a deliberate choice?
+Verify: stop the dependency and watch the cached state over time.
+Fix direction: cache with a TTL and a grace period, then fail closed with a clear message.
 
-## 6. Installer overwrites a kept value
-**Feature:** an install script renders env files from a template.
-**Hidden assumption:** rendering is only done on fresh installs.
-**What broke it:** a re-run on an existing box re-rendered the file and dropped a public key line that had been added by hand, breaking license verification.
-**Fix direction:** merge instead of overwriting, or keep site-specific values in a separate file the installer never touches; make re-runs idempotent.
+## Installer re-render drops a hand-added key
+Tags: install-and-ops, config-rendering, upgrade, licensing
+Assumption: config files are rendered only on fresh installs.
+Broken by: re-running the installer on an existing box.
+Effect: the env file was rebuilt from the template, dropping a public-key line added by hand; license verification failed.
+Ask: Is re-running the installer idempotent? Does it overwrite anything site-specific?
+Verify: run the installer twice on a test box with a hand-edited config and diff the result.
+Fix direction: merge instead of overwrite, or keep site values in a separate file the installer never touches.
