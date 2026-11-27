@@ -23,7 +23,13 @@ Or run `/plugin` and pick from the list. Update later with `/plugin marketplace 
 
 | Skill | What it does |
 |---|---|
-| `example-skill` | Template — will be replaced by real skills |
+| `feature-audit` | Run after finishing a big feature: rebuilds the spec from the code, lists hidden assumptions (hardware, ordering, clock, dependencies, old data…), walks a failure-mode checklist, and reports risks + fix directions. Report only. |
+
+Example:
+
+```
+/plugin install feature-audit --marketplace dnhieu992/my-skills
+```
 
 ## Adding a skill
 
