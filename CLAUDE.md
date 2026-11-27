@@ -12,3 +12,4 @@ A Claude Code plugin marketplace (`dnhieu992-skills`). One plugin per skill so o
 
 ## Git
 Personal GitHub account: remote `git@github.com-personal:dnhieu992/my-skills.git`, author dnhieu992 (set in local git config).
+Commit messages: no `Co-Authored-By: Claude` trailer (or any Claude attribution) — the owner asked for this.
